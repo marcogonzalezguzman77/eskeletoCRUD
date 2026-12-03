@@ -23,6 +23,14 @@ render.yaml           Configuración inicial propuesta para Render
 GUIA_DEMO.md           Recorrido de uso y guion de video
 ```
 
+## Revisión del 3 de diciembre de 2026
+
+La interfaz incorpora ingreso de demostración, captura guiada en tres pasos, fuerza de tarea, fuerza, arma o servicio, unidad/componente, nivel, ejercicio y actividad. Incluye constructor gráfico de esquemas, comparativas con condiciones equivalentes, tendencias y un ejemplo de análisis asistido por IA expresamente simulado mediante reglas locales. Consulte `GUIA_REVISION_03DIC2026.md` para recorrerla.
+
+El esquema común `prep-comun-v1` tiene dos criterios con peso de 50% cada uno: una rúbrica cualitativa y un porcentaje con numerador/denominador. El caso central pasa de 65 a 82.5 puntos. Se incluyen 36 observaciones ficticias para contrastar agrupaciones y fechas, sin presentarlas como resultados institucionales. Los cuatro instrumentos anteriores se conservan.
+
+La plataforma institucional se propone para desarrollo de la D.G. TICs y posible instalación en un servidor existente, previa revisión de capacidad y seguridad. Este prototipo público sirve para validar la necesidad y las interfaces.
+
 ## Requisitos
 
 Node.js 22.12 o posterior, npm y un navegador moderno. Para el modo MERN completo se requiere una instancia MongoDB de prueba y una base exclusiva para este demostrador. No utilice la base de SAVLE ni credenciales de producción.

@@ -4,7 +4,7 @@ import {randomUUID,randomBytes,createHmac,timingSafeEqual,createHash} from 'node
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {templates,seed,ValidationError,cleanTemplate,cleanEvaluation,calculate} from '../shared/model.js';
+import {templates,seed,comparisonSeed,ValidationError,cleanTemplate,cleanEvaluation,calculate} from '../shared/model.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const cookieName='cna_demo';
@@ -61,13 +61,33 @@ export async function createDemoApp(options={}){
  app.get('/api/state',(req,res)=>res.json(view(req.demo)));
  const locks=new Map();async function exclusive(id,fn){const previous=locks.get(id)||Promise.resolve();let release;const current=new Promise(r=>release=r);locks.set(id,current);await previous;try{return await fn();}finally{release();if(locks.get(id)===current)locks.delete(id);}}
  const getCurrent=async req=>{const s=await load(req.demo._id);if(!s||new Date(s.expiresAt)<new Date())throw error(401,'La sesión de demostración venció. Exporte el borrador antes de actualizar.');return s;};
+ app.post('/api/demo-scenarios',async(req,res,next)=>{try{await exclusive(req.demo._id,async()=>{
+  const s=await getCurrent(req),template=templates.find(t=>t.id==='prep-comun-v1');
+  const existing=s.templates.find(t=>t.id===template.id);
+  if(existing&&JSON.stringify(cleanTemplate(existing))!==JSON.stringify(cleanTemplate(template)))throw conflict('Ese ID de esquema ya tiene otro contenido. Se conservó su versión; no se agregó el caso de demostración.');
+  const additions=comparisonSeed().filter(e=>!s.evaluations.some(old=>old.id===e.id));
+  if(!additions.length&&existing)return res.json({...view(s),duplicate:true,added:0});
+  if(s.evaluations.length+additions.length>100)throw new ValidationError('El caso completo excedería el límite de 100 registros. Se conservaron sus evaluaciones sin cambios.');
+  if(!existing){if(s.templates.length>=20)throw new ValidationError('Límite de esquemas de demostración.');s.templates.push(structuredClone(template));}
+  for(const e of additions){e.result=calculate(template,e.answers);s.evaluations.push(e);}
+  s.audit.unshift({at:new Date().toISOString(),actor:'Coordinación de demostración',action:`Agregó ${additions.length} registros del caso comparativo ficticio`,record:'comparacion-v1',revision:1});s.audit=s.audit.slice(0,200);
+  const stored=await save(s,s.writeRevision??0);res.json({...view(stored),added:additions.length});
+ });}catch(e){next(e);}});
  app.post('/api/evaluations',async(req,res,next)=>{try{await exclusive(req.demo._id,async()=>{
   const s=await getCurrent(req),{evaluation:e,operationId,baseRevision=0}=req.body||{};
   if(typeof operationId!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(operationId)||!Number.isSafeInteger(baseRevision)||baseRevision<0)throw new ValidationError('Operación o revisión inválida.');
   const t=s.templates.find(t=>t.id===e?.templateId);if(!t)throw new ValidationError('Esquema no disponible.');
   const clean=cleanEvaluation(e,t),digest=createHash('sha256').update(JSON.stringify({evaluation:clean,baseRevision})).digest('hex');
   const previous=s.operations.find(x=>typeof x==='object'&&x.id===operationId);
-  if(previous){if(previous.digest!==digest)throw conflict('El identificador de operación ya fue usado con otro contenido.');return res.json({...view(s),duplicate:true});}
+  if(previous){
+   let oldFormatMatches=false;
+   // Keep idempotent retries of offline requests saved before the new context fields.
+   if(!['templateVersion','taskForce','force','branch','component','trainingLevel','activity'].some(k=>Object.hasOwn(e,k))){
+    const legacy={id:clean.id,templateId:clean.templateId};for(const k of ['evaluator','unit','phase','echelon','date','company','section','platoon','person','exercise','action','owner','due'])legacy[k]=clean[k];legacy.answers=clean.answers;
+    oldFormatMatches=previous.digest===createHash('sha256').update(JSON.stringify({evaluation:legacy,baseRevision})).digest('hex');
+   }
+   if(previous.digest!==digest&&!oldFormatMatches)throw conflict('El identificador de operación ya fue usado con otro contenido.');return res.json({...view(s),duplicate:true});
+  }
   if(s.operations.includes(operationId))throw conflict('Operación antigua ya registrada. Actualice antes de reintentar.');
   const idx=s.evaluations.findIndex(x=>x.id===clean.id),old=s.evaluations[idx];
   if((old?.revision||0)!==baseRevision)throw conflict('Conflicto de versión. Exporte su borrador y revise el registro del servidor antes de sustituirlo.');

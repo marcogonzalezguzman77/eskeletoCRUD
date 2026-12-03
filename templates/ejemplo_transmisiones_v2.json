@@ -1,0 +1,49 @@
+{
+  "id": "trans-documentacion-v2-demo",
+  "name": "Transmisiones · documentación y calidad, ejemplo V2",
+  "branch": "Transmisiones",
+  "purpose": "Ejemplo ficticio para validar importación, trazabilidad y registro de evidencias educativas. Requiere validación institucional antes de cualquier uso real.",
+  "version": 2,
+  "criteria": [
+    {
+      "id": "t2-claridad",
+      "label": "Claridad de las instrucciones de la práctica educativa",
+      "weight": 20,
+      "type": "rubric",
+      "max": 4,
+      "critical": false
+    },
+    {
+      "id": "t2-integridad",
+      "label": "Registros completos / registros revisados (%)",
+      "weight": 30,
+      "type": "percent",
+      "max": 100,
+      "critical": false
+    },
+    {
+      "id": "t2-resguardo",
+      "label": "Resguardo y control de la documentación del ejercicio",
+      "weight": 20,
+      "type": "rubric",
+      "max": 4,
+      "critical": true
+    },
+    {
+      "id": "t2-participacion",
+      "label": "Participación coordinada del equipo de aprendizaje",
+      "weight": 15,
+      "type": "rubric",
+      "max": 4,
+      "critical": false
+    },
+    {
+      "id": "t2-seguimiento",
+      "label": "Acciones de mejora con responsable y fecha",
+      "weight": 15,
+      "type": "rubric",
+      "max": 4,
+      "critical": false
+    }
+  ]
+}

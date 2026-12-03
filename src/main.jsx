@@ -2,7 +2,9 @@ import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {anchors,templates as initialTemplates,seed,calculate,validateEvaluation,validateTemplate} from '../shared/model.js';
 import {newDraft,summary,toCSV,download,number} from './utils.js';
+import {captureView} from './capture.js';
 import './style.css';
+import './capture.css';
 
 const PREFIX='cna-demo-20261202:';
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(PREFIX+key))??fallback;}catch{return fallback;}}
@@ -12,6 +14,9 @@ const nav=[['Tablero','dashboard'],['Nueva evaluación','plus'],['Evaluaciones',
 function Icon({name}){const paths={dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',plus:'M12 4v16 M4 12h16',records:'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4',grid:'M3 4h18v16H3z M3 9h18 M3 14h18 M10 4v16',chart:'M4 20V4 M4 20h17 M8 16v-5 M13 16V7 M18 16V4',history:'M3 11a9 9 0 1 1 2 7 M3 4v7h7 M12 7v5l3 2'};return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]||paths.records}/></svg>;}
 
 function App(){
+  const presentationMode=new URLSearchParams(window.location.search).get('presentacion')==='1';
+  const [capturing,setCapturing]=useState(false),[captureNotice,setCaptureNotice]=useState('');
+  async function exportView(){if(capturing)return;setCapturing(true);setCaptureNotice('');try{const image=await captureView(page);setCaptureNotice(`PNG preparado: ${image.width} × ${image.height} px.`);}catch(e){setCaptureNotice(e.message||'No fue posible capturar esta vista.');}finally{setCapturing(false);}}
   const [data,setData]=useState(()=>restore('state',{templates:initialTemplates,evaluations:seed(),audit:[],storage:'Pendiente de conexión'}));
   const [page,setPage]=useState('Tablero'),[filter,setFilter]=useState(initialTemplates[0].id),[draft,setDraft]=useState(()=>restore('draft',newDraft())),[queue,setQueue]=useState(()=>restore('queue',[]));
   const [offline,setOffline]=useState(false),[online,setOnline]=useState(navigator.onLine),[serverReady,setServerReady]=useState(false),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[selected,setSelected]=useState(null),[importText,setImportText]=useState(''),[preview,setPreview]=useState(null),[storageError,setStorageError]=useState(false);
@@ -70,7 +75,7 @@ function App(){
 
   {page==='Trazabilidad'&&<><section className="panel"><span className="eyebrow">SEGUIMIENTO DE ESTA SESIÓN</span><h2>Bitácora de cambios</h2><p>Almacenamiento: <b>{data.storage}</b>. La demo identifica al evaluador por el dato declarado; no incorpora cuentas institucionales ni firma electrónica.</p><div className="table-wrap"><table><thead><tr><th>Fecha UTC</th><th>Actor declarado</th><th>Acción y registro</th><th>Revisión</th></tr></thead><tbody>{data.audit.length?data.audit.map((a,i)=><tr key={i}><td>{a.at.replace('T',' ').slice(0,19)}</td><td>{a.actor}</td><td>{a.action}<small>{a.record}</small></td><td>{a.revision}</td></tr>):<tr><td colSpan="4">Registre una evaluación para generar la primera entrada.</td></tr>}</tbody></table></div></section>{queue.length>0&&<section className="panel"><h2>Cola pendiente de sincronización</h2><p>Un conflicto no reemplaza automáticamente el registro del servidor. Respalde la cola y revise la versión vigente.</p>{queue.map(op=><div className="queue-item" key={op.operationId}><div><b>{op.evaluation.unit}</b><small>{op.evaluation.id} / revisión base {op.baseRevision}</small></div><button className="secondary" onClick={()=>download('operacion_pendiente_demo.json',op)}>Exportar operación</button><button className="link" onClick={()=>{if(window.confirm('¿Descartar esta operación local de demostración? Exporte primero una copia si desea conservarla.'))replaceQueue(queueRef.current.filter(x=>x.operationId!==op.operationId));}}>Descartar de la cola</button></div>)}</section>}<section className="panel"><h2>De la demo al sistema institucional</h2><div className="check-grid"><p><b>Identidad</b><br/>SSO, MFA, roles y autorización por organismo.</p><p><b>Información</b><br/>Cifrado, retención y restauración de respaldos.</p><p><b>Operación</b><br/>Sincronización validada y conciliación de conflictos.</p><p><b>Control</b><br/>Auditoría protegida, revisión y aprobación separadas.</p></div></section></>}
 
-  <footer><span>Proyecto de evaluación del adiestramiento / CNA / Propuesta para validación</span><span>Diseñado para aprender, medir y mejorar.</span></footer></main></div>;
+  <footer><span>Proyecto de evaluación del adiestramiento / CNA / Propuesta para validación</span><span>Diseñado para aprender, medir y mejorar.</span></footer></main>{presentationMode&&<div className="presentation-tools" data-html2canvas-ignore="true"><button className="secondary" disabled={capturing} onClick={exportView}>{capturing?'Preparando PNG…':'Capturar vista'}</button>{captureNotice&&<small role="status">{captureNotice}</small>}</div>}</div>;
 }
 function Metric({label,value,sub}){return <div className="metric"><span>{label}</span><strong>{value}</strong><small>{sub}</small></div>;}
 function Status({result}){return <span className={'badge '+(result.complete&&!result.critical.length?'green':'amber')}>{result.status}</span>;}

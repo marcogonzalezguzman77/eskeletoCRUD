@@ -1,35 +1,32 @@
-# Estado de entrega del demostrador
+# Estado del piloto — 2 de diciembre de 2026
 
-Este paquete contiene el código fuente del prototipo de evaluación del adiestramiento CNA. Sus datos iniciales y ejemplos son ficticios. El paquete no constituye autorización de uso institucional ni certificación de seguridad.
+Aplicación de prueba: https://cna-evaluacion-demo.onrender.com
 
-## Comprobado durante la preparación
+El demostrador MERN usa datos ficticios. Permite revisar esquemas, capturar observaciones y evidencia escrita, calcular resultados, registrar acciones de mejora y consultar estadísticas. No constituye certificación de adiestramiento ni autorización para cargar datos institucionales.
 
-- Compilación de producción con Vite completada correctamente.
-- 16 pruebas automatizadas aprobadas: reglas de cálculo, validación, sesiones, persistencia local, operaciones repetidas, conflictos y utilidades de la interfaz.
-- Esquema `templates/ejemplo_transmisiones_v2.json` validado: ID nuevo, versión 2, cinco criterios y ponderación total de 100.
-- Ejemplo de la guía confirmado: resultado parcial de 82.5/100 y cobertura de 50%.
-- Fuentes, instrucciones de arranque y guía de demostración incluidas.
+## Comprobado en la nube
 
-Las comprobaciones automatizadas no sustituyen pruebas de campo, capacidad concurrente, restauración, autorización por organismo ni una evaluación de seguridad institucional.
+- Despliegue HTTPS en Render, plan gratuito, con comprobación /api/health.
+- Persistencia en MongoDB Atlas, base adiestramiento_demo.
+- Usuario de la aplicación limitado a readWrite en esa base. Acceso de red permitido a los dos rangos de salida de Render autorizados por el titular.
+- Registro de una evaluación ficticia y recuperación después de recargar la página.
+- Ejemplo calculado: 82.5/100 con cobertura de 50%; conserva el estado parcial no concluyente y las notas de evidencia.
+- Bitácora con identificador del registro, revisión y evaluador declarado.
 
-## Pendiente al empaquetar
+## Alcance de la demostración
 
-| Entregable o condición | Estado |
-| --- | --- |
-| Conexión a MongoDB en una nube de prueba | El código está preparado; la conexión remota no está verificada. |
-| Publicación de la aplicación | Pendiente de configurar MongoDB de prueba y verificar el despliegue HTTPS. El código fuente y la configuración de Render no acreditan por sí solos una URL operativa. |
-| Autenticación y permisos institucionales | Pendientes. La demo utiliza sesiones de navegador y el evaluador declarado en el formulario. |
-| PowerPoint final y video incrustado | Entregables separados, pendientes de exportación, grabación e integración al momento de este paquete. |
-| Aceptación institucional y uso de datos reales | Pendientes de responsables, criterios aprobados y pruebas autorizadas. |
+Las sesiones de cada navegador están separadas y contienen ejemplos iniciales. Los datos de sesión tienen retención limitada a siete días; el prototipo no sustituye un archivo institucional. Render gratuito puede tardar aproximadamente un minuto en responder después de inactividad.
 
-## Qué contiene el ZIP
+El resumen de resultados se basa en reglas explicables. No utiliza IA generativa. La propuesta de IA para una etapa posterior requiere fuentes autorizadas y revisión humana.
 
-Código `src`, `server`, `shared` y `public`; esquemas de `templates`; pruebas de `tests`; configuración de compilación y despliegue; `README.md`, `GUIA_DEMO.md` y este documento.
+La prueba del botón «Probar sin conexión» representa una desconexión simulada. La pérdida física de red, el cierre del navegador, la concurrencia y la recuperación en campo requieren validación adicional antes de uso institucional.
 
-No contiene `node_modules`, `dist`, bases locales, datos de sesiones, un archivo `.env` real, credenciales ni registros de ejecución. Después de extraerlo se deben instalar las dependencias y compilar según `README.md`.
+## Pendientes institucionales
 
-El archivo `.env.example` es una plantilla sin credenciales reales. Revise sus valores antes de crear una configuración local. El modo de archivo local se habilita expresamente para pruebas y no se permite como persistencia de producción.
+Identidad y permisos por organismo; aprobación y firma de instrumentos; archivos de evidencia y su custodia; cifrado local; respaldos y restauración; monitoreo; pruebas de carga y seguridad; capacitación y aceptación de S-3/CNA, Direcciones de las Armas y Servicios, D.G. TIC y C.O.C.
 
-## Siguiente comprobación
+La presentación y el video son entregables separados. Su estado final se informa con los archivos entregados; este código no acredita por sí solo que el MP4 ya esté incrustado.
 
-Instalar y compilar en el equipo destino; abrir la demo con datos ficticios; completar el recorrido de `GUIA_DEMO.md`; confirmar el almacenamiento real; configurar y verificar la publicación HTTPS y MongoDB de prueba; grabar y reproducir el video antes de insertarlo en el PowerPoint.
+## Contenido del código
+
+Incluye src, server, shared, public, ejemplos de templates, pruebas de tests, configuración de compilación y despliegue, archivo de dependencias bloqueadas y guía de uso. No deben publicarse .env reales, credenciales, sesiones locales ni registros de ejecución. .env.example contiene únicamente valores de ejemplo.

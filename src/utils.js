@@ -1,7 +1,8 @@
 import { calculate } from '../shared/model.js';
 
-export function newDraft(templateId='inf-prep-v1') {
-  return {id:crypto.randomUUID(),templateId,evaluator:'Evaluador de prueba',unit:'Unidad demostrativa A',company:'Compañía de prueba',section:'Sección 1',platoon:'Pelotón de prueba',person:'Elemento ficticio 01',exercise:'Práctica de demostración',phase:'3/a. fase',echelon:'Sección',date:new Date().toISOString().slice(0,10),answers:{},action:'',owner:'',due:'',revision:0};
+export function newDraft(templateId='inf-prep-v1',now=new Date()) {
+  const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  return {id:crypto.randomUUID(),templateId,evaluator:'Evaluador de prueba',unit:'Unidad demostrativa A',company:'Compañía de prueba',section:'Sección 1',platoon:'Pelotón de prueba',person:'Elemento ficticio 01',exercise:'Práctica de demostración',phase:'3/a. fase',echelon:'Sección',date,answers:{},action:'',owner:'',due:'',revision:0};
 }
 export function summary(template,evaluations) {
   const rows=evaluations.filter(e=>e.templateId===template.id).map(e=>({evaluation:e,result:calculate(template,e.answers)}));

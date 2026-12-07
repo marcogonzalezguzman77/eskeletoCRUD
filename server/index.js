@@ -57,20 +57,20 @@ export async function createDemoApp(options={}){
   }
   req.demo=s;next();
  }catch(e){next(e);}});
- const view=s=>({templates:s.templates,evaluations:s.evaluations,audit:s.audit,storage:db?'MongoDB':'Archivo local explícito',notice:'Demostración con datos ficticios. No constituye certificación institucional.'});
+ const view=s=>({templates:s.templates,evaluations:s.evaluations,audit:s.audit,storage:db?'MongoDB':'Archivo local explícito',notice:'Registro y seguimiento del adiestramiento.'});
  app.get('/api/state',(req,res)=>res.json(view(req.demo)));
  const locks=new Map();async function exclusive(id,fn){const previous=locks.get(id)||Promise.resolve();let release;const current=new Promise(r=>release=r);locks.set(id,current);await previous;try{return await fn();}finally{release();if(locks.get(id)===current)locks.delete(id);}}
- const getCurrent=async req=>{const s=await load(req.demo._id);if(!s||new Date(s.expiresAt)<new Date())throw error(401,'La sesión de demostración venció. Exporte el borrador antes de actualizar.');return s;};
+ const getCurrent=async req=>{const s=await load(req.demo._id);if(!s||new Date(s.expiresAt)<new Date())throw error(401,'La sesión venció. Exporte el borrador antes de actualizar.');return s;};
  app.post('/api/demo-scenarios',async(req,res,next)=>{try{await exclusive(req.demo._id,async()=>{
   const s=await getCurrent(req),template=templates.find(t=>t.id==='prep-comun-v1');
   const existing=s.templates.find(t=>t.id===template.id);
-  if(existing&&JSON.stringify(cleanTemplate(existing))!==JSON.stringify(cleanTemplate(template)))throw conflict('Ese ID de esquema ya tiene otro contenido. Se conservó su versión; no se agregó el caso de demostración.');
+  if(existing&&JSON.stringify(cleanTemplate(existing))!==JSON.stringify(cleanTemplate(template)))throw conflict('Ese ID de esquema ya tiene otro contenido. Se conservó su versión; no se agregó el conjunto de evaluaciones.');
   const additions=comparisonSeed().filter(e=>!s.evaluations.some(old=>old.id===e.id));
   if(!additions.length&&existing)return res.json({...view(s),duplicate:true,added:0});
   if(s.evaluations.length+additions.length>100)throw new ValidationError('El caso completo excedería el límite de 100 registros. Se conservaron sus evaluaciones sin cambios.');
-  if(!existing){if(s.templates.length>=20)throw new ValidationError('Límite de esquemas de demostración.');s.templates.push(structuredClone(template));}
+  if(!existing){if(s.templates.length>=20)throw new ValidationError('Se alcanzó el límite de 20 esquemas.');s.templates.push(structuredClone(template));}
   for(const e of additions){e.result=calculate(template,e.answers);s.evaluations.push(e);}
-  s.audit.unshift({at:new Date().toISOString(),actor:'Coordinación de demostración',action:`Agregó ${additions.length} registros del caso comparativo ficticio`,record:'comparacion-v1',revision:1});s.audit=s.audit.slice(0,200);
+  s.audit.unshift({at:new Date().toISOString(),actor:'Coordinación de evaluación',action:`Agregó ${additions.length} registros para la comparación`,record:'comparacion-v1',revision:1});s.audit=s.audit.slice(0,200);
   const stored=await save(s,s.writeRevision??0);res.json({...view(stored),added:additions.length});
  });}catch(e){next(e);}});
  app.post('/api/evaluations',async(req,res,next)=>{try{await exclusive(req.demo._id,async()=>{
@@ -92,7 +92,7 @@ export async function createDemoApp(options={}){
   const idx=s.evaluations.findIndex(x=>x.id===clean.id),old=s.evaluations[idx];
   if((old?.revision||0)!==baseRevision)throw conflict('Conflicto de versión. Exporte su borrador y revise el registro del servidor antes de sustituirlo.');
   if(old&&old.templateId!==clean.templateId)throw conflict('Un registro existente conserva su esquema. Cree otra evaluación para cambiar de instrumento.');
-  if(idx<0&&s.evaluations.length>=100)throw new ValidationError('Límite de 100 registros por sesión de demostración.');
+  if(idx<0&&s.evaluations.length>=100)throw new ValidationError('Límite de 100 registros por sesión.');
   clean.revision=(old?.revision||0)+1;clean.createdAt=old?.createdAt||new Date().toISOString();clean.updatedAt=new Date().toISOString();clean.synthetic=true;clean.result=calculate(t,clean.answers);
   if(idx>=0)s.evaluations[idx]=clean;else s.evaluations.unshift(clean);
   s.operations.push({id:operationId,digest});s.operations=s.operations.slice(-1000);
@@ -102,9 +102,9 @@ export async function createDemoApp(options={}){
  app.post('/api/templates',async(req,res,next)=>{try{await exclusive(req.demo._id,async()=>{
   const s=await getCurrent(req),t=cleanTemplate(req.body);
   if(s.templates.some(x=>x.id===t.id))throw conflict('ID existente. Cree otro ID y una nueva versión; las versiones publicadas se conservan.');
-  if(s.templates.length>=20)throw new ValidationError('Límite de esquemas de demostración.');
+  if(s.templates.length>=20)throw new ValidationError('Se alcanzó el límite de 20 esquemas.');
   s.templates.push({...t,status:'Importado · pendiente de validación institucional'});
-  s.audit.unshift({at:new Date().toISOString(),actor:'Administrador de demostración',action:'Importó versión de esquema',record:t.id,revision:t.version});s.audit=s.audit.slice(0,200);
+  s.audit.unshift({at:new Date().toISOString(),actor:'Administrador de esquemas',action:'Importó versión de esquema',record:t.id,revision:t.version});s.audit=s.audit.slice(0,200);
   const stored=await save(s,s.writeRevision??0);res.json(view(stored));
  });}catch(e){next(e);}});
  app.use('/api',(req,res)=>res.status(404).json({error:'Ruta de API no disponible.'}));

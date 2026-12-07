@@ -4,7 +4,7 @@ import {demoUnits,exercises,activities} from '../shared/catalog.js';
 export function newDraft(templateId='prep-comun-v1',now=new Date()) {
   const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   const unit=demoUnits[0];
-  return {id:crypto.randomUUID(),templateId,evaluator:'Evaluador de demostración',taskForce:unit.taskForce,force:unit.force,branch:unit.branch,unit:unit.name,component:'Individuo',trainingLevel:'3',company:unit.company,section:unit.section,platoon:unit.platoon,person:unit.people[0],exercise:exercises[0],activity:activities[0],phase:'3/a. fase',echelon:'Elemento',date,answers:{},action:'',owner:'',due:'',revision:0};
+  return {id:crypto.randomUUID(),templateId,evaluator:'Evaluador',taskForce:unit.taskForce,force:unit.force,branch:unit.branch,unit:unit.name,component:'Individuo',trainingLevel:'3',company:unit.company,section:unit.section,platoon:unit.platoon,person:unit.people[0],exercise:exercises[0],activity:activities[0],phase:'3/a. fase',echelon:'Elemento',date,answers:{},action:'',owner:'',due:'',revision:0};
 }
 export function upgradeDraft(saved){
   const defaults=newDraft(saved?.templateId);

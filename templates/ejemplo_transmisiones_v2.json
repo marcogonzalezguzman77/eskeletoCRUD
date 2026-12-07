@@ -1,8 +1,8 @@
 {
   "id": "trans-documentacion-v2-demo",
-  "name": "Transmisiones · documentación y calidad, ejemplo V2",
+  "name": "Transmisiones · documentación y calidad, V2",
   "branch": "Transmisiones",
-  "purpose": "Ejemplo ficticio para validar importación, trazabilidad y registro de evidencias educativas. Requiere validación institucional antes de cualquier uso real.",
+  "purpose": "Registrar la trazabilidad y las evidencias de la práctica educativa. Pendiente de validación institucional.",
   "version": 2,
   "criteria": [
     {

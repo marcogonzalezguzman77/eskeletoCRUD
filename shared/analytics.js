@@ -85,6 +85,6 @@ export function compareEvaluations(evaluations, templates, {templateId, groupBy 
   return {templateId: t.id, templateVersion: t.version, templateName: t.name, groupBy, selected, count: records.length,
     groups, excluded, trend, criteria, change, criticalCount, cohort,
     recordIds: records.map(r => r.evaluation.id), insights,
-    simulation: {label: 'Ejemplo de análisis asistido por IA — simulado', method: 'Reglas locales deterministas; no se consulta un modelo de inteligencia artificial ni se envían datos a terceros.', humanReviewRequired: true},
+    simulation: {label: 'Resumen automático', method: 'Síntesis de resultados mediante reglas programadas; no se consulta un modelo de inteligencia artificial.', humanReviewRequired: true},
     notice: 'Promedios descriptivos de evaluaciones, no de una muestra independiente de personas. Se usa el grupo más numeroso con el mismo esquema, versión, nivel, ejercicio, actividad y tipo de componente; los filtros permiten seleccionar otro grupo. Se excluyen parciales y criterios no aplicables. Agrupar individuos por su compañía no equivale a certificar el desempeño colectivo. Las diferencias entre fechas pueden incluir cambios de composición. No constituye certificación.'};
 }

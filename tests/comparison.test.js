@@ -54,7 +54,7 @@ test('componentes y personas conservan contexto; distintos niveles o actividades
  const rows=comparisonSeed(), first=rows[0];
  const bySection=compareEvaluations(rows,templates,{templateId,groupBy:'section'});
  assert.equal(bySection.groups.length,6);
- assert.ok(bySection.groups.every(g=>g.key.includes('de ejemplo')));
+ assert.ok(bySection.groups.every(g=>g.key.includes('Compañía')));
  const extra=structuredClone(first);extra.id='different-level';extra.trainingLevel='4';
  const activity=structuredClone(first);activity.id='different-activity';activity.activity='Otra actividad';
  const a=compareEvaluations([...rows,extra,activity],templates,{templateId,groupBy:'unit'});

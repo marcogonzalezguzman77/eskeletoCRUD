@@ -104,6 +104,16 @@ En desarrollo, si no define `SESSION_SECRET`, el servidor genera uno en cada arr
 
 ## Funciones implementadas
 
+### Imágenes y video de la evaluación — revisión del 21 de diciembre de 2026
+
+En **Observar y calificar**, seleccione **Imágenes y video de la evaluación** y el criterio que respalda cada archivo. Se aceptan JPG, PNG y WebP hasta 5 MB por imagen, y MP4 o WebM hasta 20 MB por video; máximo seis archivos y 40 MB por evaluación. La vista previa permite revisar y quitar archivos antes de guardar. El expediente conserva la evidencia y permite reproducir video.
+
+Los archivos seleccionados se conservan como binarios en IndexedDB del navegador. Si no hay conexión, la operación permanece en la cola; al sincronizar se envían primero los archivos y después el registro. Los identificadores permiten reintentos sin duplicación. No se incluyen archivos binarios en el JSON de la cola ni en localStorage; exportar ese JSON no respalda los archivos. Conserve sus originales hasta recibir confirmación del servidor.
+
+En MongoDB, los adjuntos se almacenan en GridFS dentro de la misma base configurada, sin usar el disco efímero de Render. Los accesos verifican la cookie de sesión, la evaluación y el criterio; el servidor valida formato, firma inicial, tamaño y límites. La respuesta admite intervalos de bytes para reproducción de video. En pruebas locales explícitas, los archivos se guardan junto al archivo de estado. No se agregan servicios de pago ni nuevas dependencias.
+
+La sesión temporal admite 30 archivos o 60 MB, y el servicio mantiene un límite conjunto de 160 MB de evidencias. Los archivos vencidos se depuran al iniciar y periódicamente mientras el servicio está activo. La autenticación institucional, el análisis antimalware, las políticas institucionales de custodia y el respaldo definitivo siguen pendientes. Las fotografías oficiales incluidas en dos expedientes iniciales se muestran separadamente como **Referencia documental**, con su fuente; no se atribuyen a la evaluación registrada.
+
 | Vista | Funciones disponibles |
 | --- | --- |
 | Tablero | Muestra sintética, filtros por esquema y versión, promedio, cobertura, acciones y distribución por criterio. |
@@ -158,7 +168,7 @@ Las pruebas automatizadas cubren reglas, validación, operaciones repetidas, con
 
 - Sin SSO, MFA, cuentas nominales, roles institucionales ni autorización por organismo.
 - El evaluador se declara en el formulario. No hay firma electrónica ni flujo institucional de aprobación.
-- Evidencia escrita y referencias; no carga ni custodia de fotografías, video o archivos binarios.
+- Los adjuntos tienen resguardo temporal por sesión; aún no existe custodia institucional ni almacenamiento definitivo de evidencias.
 - No hay IA generativa: el resumen implementado usa reglas. No cambia calificaciones ni toma decisiones sobre personas.
 - No hay integración operativa con SAVLE ni modificaciones a sus servicios, firmware o bases.
 - La bitácora de demo está limitada a las últimas 200 entradas por sesión; no es un repositorio de auditoría inmutable.

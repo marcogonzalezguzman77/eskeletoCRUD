@@ -1,4 +1,4 @@
-const CACHE='cna-demo-assets-v3-evidence';
+const CACHE='cna-demo-assets-v4-evidence-find';
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
